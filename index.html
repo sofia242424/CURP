@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Generador de CURP</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #74ebd5, #ACB6E5);
+      padding: 40px;
+      margin: 0;
+    }
+    h1 {
+      text-align: center;
+      color: #fff;
+      font-size: 2.5rem;
+      text-shadow: 1px 1px 5px rgba(0,0,0,0.2);
+    }
+    form {
+      background: #fff;
+      padding: 30px;
+      border-radius: 16px;
+      max-width: 500px;
+      margin: 40px auto;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+      color: #444;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+      transition: border 0.3s ease;
+    }
+    input:focus, select:focus {
+      border-color: #74ebd5;
+      outline: none;
+      box-shadow: 0 0 5px rgba(116, 235, 213, 0.5);
+    }
+    button {
+      margin-top: 20px;
+      padding: 12px;
+      background: linear-gradient(to right, #00c6ff, #0072ff);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: bold;
+      transition: background 0.3s ease, transform 0.2s ease;
+      width: 100%;
+    }
+    button:hover {
+      background: linear-gradient(to right, #0072ff, #00c6ff);
+      transform: scale(1.02);
+    }
+    #resultado {
+      margin-top: 25px;
+      font-size: 1.4em;
+      color: #0072ff;
+      text-align: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Generador de CURP</h1>
+  <form id="curpForm">
+    <label>Nombre:</label>
+    <input type="text" id="nombre" required>
+
+    <label>Apellido Paterno:</label>
+    <input type="text" id="apellidoP" required>
+
+    <label>Apellido Materno:</label>
+    <input type="text" id="apellidoM" required>
+
+    <label>Fecha de Nacimiento:</label>
+    <input type="date" id="fechaNac" required>
+
+    <label>Sexo:</label>
+    <select id="sexo" required>
+      <option value="H">Hombre</option>
+      <option value="M">Mujer</option>
+    </select>
+
+    <label>Entidad de Nacimiento:</label>
+    <select id="estado" required>
+      <option value="NL">Nuevo León</option>
+      <option value="DF">Ciudad de México</option>
+      <option value="JAL">Jalisco</option>
+      <option value="TAM">Tamaulipas</option>
+    </select>
+
+    <button type="submit">Calcular CURP</button>
+    <div id="resultado"></div>
+  </form>
+
+  <script>
+    function obtenerInicial(nombre) {
+      return nombre.trim().charAt(0).toUpperCase();
+    }
+
+    function obtenerVocalInterna(palabra) {
+      const vocales = palabra.slice(1).match(/[AEIOU]/i);
+      return vocales ? vocales[0].toUpperCase() : 'X';
+    }
+
+    function obtenerConsonanteInterna(palabra) {
+      const consonantes = palabra.slice(1).match(/[BCDFGHJKLMNPQRSTVWXYZ]/i);
+      return consonantes ? consonantes[0].toUpperCase() : 'X';
+    }
+
+    document.getElementById("curpForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const nombre = document.getElementById("nombre").value.toUpperCase();
+      const apellidoP = document.getElementById("apellidoP").value.toUpperCase();
+      const apellidoM = document.getElementById("apellidoM").value.toUpperCase();
+      const fecha = document.getElementById("fechaNac").value;
+      const sexo = document.getElementById("sexo").value;
+      const estado = document.getElementById("estado").value;
+
+      const año = fecha.slice(2, 4);
+      const mes = fecha.slice(5, 7);
+      const día = fecha.slice(8, 10);
+
+      const curp = 
+        obtenerInicial(apellidoP) +
+        obtenerVocalInterna(apellidoP) +
+        obtenerInicial(apellidoM) +
+        obtenerInicial(nombre) +
+        año + mes + día +
+        sexo +
+        estado +
+        obtenerConsonanteInterna(apellidoP) +
+        obtenerConsonanteInterna(apellidoM) +
+        obtenerConsonanteInterna(nombre) +
+        "00";
+
+      document.getElementById("resultado").textContent = "Tu CURP es: " + curp;
+    });
+  </script>
+</body>
+</html>
